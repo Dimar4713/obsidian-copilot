@@ -1,0 +1,80 @@
+name: Build RouterAI test prerelease
+
+on:
+  push:
+    branches:
+      - feat/routerai-provider
+    paths:
+      - .github/workflows/build-routerai-test-release.yml
+
+permissions:
+  contents: write
+
+jobs:
+  build-release:
+    if: github.actor != 'github-actions[bot]'
+    runs-on: ubuntu-latest
+
+    steps:
+      - name: Check out RouterAI branch
+        uses: actions/checkout@v4
+        with:
+          fetch-depth: 0
+
+      - name: Set up Node.js
+        uses: actions/setup-node@v4
+        with:
+          node-version: 20
+          cache: npm
+
+      - name: Install dependencies
+        run: npm ci
+
+      - name: Run tests
+        run: npm test -- --runInBand
+
+      - name: Build production plugin
+        run: npm run build
+
+      - name: Verify Obsidian release files
+        run: |
+          test -f main.js
+          test -f manifest.json
+          test -f styles.css
+
+      - name: Prepare release package
+        id: release
+        shell: bash
+        run: |
+          TAG="v3.3.3-routerai-test.${GITHUB_RUN_NUMBER}"
+          echo "tag=${TAG}" >> "$GITHUB_OUTPUT"
+          mkdir -p release/copilot
+          cp main.js manifest.json styles.css release/copilot/
+          cd release
+          zip -r copilot-routerai-test.zip copilot
+          sha256sum copilot-routerai-test.zip ../main.js ../manifest.json ../styles.css > SHA256SUMS.txt
+
+      - name: Create GitHub prerelease
+        env:
+          GH_TOKEN: ${{ github.token }}
+          TAG: ${{ steps.release.outputs.tag }}
+        run: |
+          gh release create "$TAG" \
+            main.js \
+            manifest.json \
+            styles.css \
+            release/copilot-routerai-test.zip \
+            release/SHA256SUMS.txt \
+            --target "$GITHUB_SHA" \
+            --title "Obsidian Copilot RouterAI test build ${TAG}" \
+            --notes "Test prerelease from PR #1. Adds RouterAI provider with API base https://routerai.ru/api/v1. Download copilot-routerai-test.zip for manual installation in Obsidian." \
+            --prerelease
+
+      - name: Remove one-time release workflow
+        shell: bash
+        run: |
+          git config user.name "github-actions[bot]"
+          git config user.email "41898282+github-actions[bot]@users.noreply.github.com"
+          git rm .github/workflows/build-routerai-test-release.yml
+          git commit -m "chore: remove one-time RouterAI release workflow"
+          git push
