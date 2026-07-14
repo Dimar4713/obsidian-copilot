@@ -122,6 +122,12 @@ replace_count(
 )
 
 replace_once(
+    "src/settings/providerModels.ts",
+    '  [ChatModelProviders.OPENROUTERAI]: OpenRouterAIModelResponse;\n  [ChatModelProviders.SILICONFLOW]: SiliconFlowModelResponse;',
+    '  [ChatModelProviders.OPENROUTERAI]: OpenRouterAIModelResponse;\n  [ChatModelProviders.ROUTERAI]: OpenAIModelResponse;\n  [ChatModelProviders.SILICONFLOW]: SiliconFlowModelResponse;',
+)
+
+replace_once(
     "src/utils/curlCommand.ts",
     '  ChatModelProviders.OPENROUTERAI,\n  ChatModelProviders.GROQ,',
     '  ChatModelProviders.OPENROUTERAI,\n  ChatModelProviders.ROUTERAI,\n  ChatModelProviders.GROQ,',
