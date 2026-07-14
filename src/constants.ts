@@ -196,6 +196,7 @@ export enum ChatModels {
   OPENROUTER_GPT_5_5 = "openai/gpt-5.5",
   OPENROUTER_GPT_5_4_MINI = "openai/gpt-5.4-mini",
   OPENROUTER_GROK_4_3 = "x-ai/grok-4.3",
+  ROUTERAI_GPT_4O = "openai/gpt-4o",
   SILICONFLOW_DEEPSEEK_V3 = "deepseek-ai/DeepSeek-V3",
   SILICONFLOW_DEEPSEEK_R1 = "deepseek-ai/DeepSeek-R1",
 }
@@ -203,6 +204,7 @@ export enum ChatModels {
 // Model Providers
 export enum ChatModelProviders {
   OPENROUTERAI = "openrouterai",
+  ROUTERAI = "routerai",
   OPENAI = "openai",
   OPENAI_FORMAT = "3rd party (openai-format)",
   ANTHROPIC = "anthropic",
@@ -310,6 +312,14 @@ export const BUILTIN_CHAT_MODELS: CustomModel[] = [
     capabilities: [ModelCapability.VISION],
   },
   // Disabled models
+  {
+    name: ChatModels.ROUTERAI_GPT_4O,
+    provider: ChatModelProviders.ROUTERAI,
+    enabled: false,
+    isBuiltIn: true,
+    projectEnabled: true,
+    capabilities: [ModelCapability.VISION],
+  },
   {
     name: ChatModels.OPENROUTER_GEMINI_3_PRO_PREVIEW,
     provider: ChatModelProviders.OPENROUTERAI,
@@ -608,6 +618,14 @@ export const ProviderInfo: Record<Provider, ProviderMetadata> = {
     listModelURL: "https://openrouter.ai/api/v1/models",
     testModel: ChatModels.OPENROUTER_GPT_5_4_MINI,
   },
+  [ChatModelProviders.ROUTERAI]: {
+    label: "RouterAI",
+    host: "https://routerai.ru/api/v1",
+    curlBaseURL: "https://routerai.ru/api/v1",
+    keyManagementURL: "https://routerai.ru/settings/keys",
+    listModelURL: "",
+    testModel: ChatModels.ROUTERAI_GPT_4O,
+  },
   [ChatModelProviders.GOOGLE]: {
     label: "Gemini",
     host: "https://generativelanguage.googleapis.com",
@@ -746,6 +764,7 @@ export const ProviderSettingsKeyMap: Record<SettingKeyProviders, keyof CopilotSe
   google: "googleApiKey",
   groq: "groqApiKey",
   openrouterai: "openRouterAiApiKey",
+  routerai: "routerAiApiKey",
   cohereai: "cohereApiKey",
   xai: "xaiApiKey",
   "copilot-plus": "plusLicenseKey",
@@ -901,6 +920,7 @@ export const DEFAULT_SETTINGS: CopilotSettings = {
   azureOpenAIApiEmbeddingDeploymentName: "",
   googleApiKey: "",
   openRouterAiApiKey: "",
+  routerAiApiKey: "",
   xaiApiKey: "",
   mistralApiKey: "",
   deepseekApiKey: "",
