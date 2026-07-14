@@ -60,6 +60,7 @@ export interface CopilotSettings {
   azureOpenAIApiEmbeddingDeploymentName: string;
   googleApiKey: string;
   openRouterAiApiKey: string;
+  routerAiApiKey: string;
   xaiApiKey: string;
   mistralApiKey: string;
   deepseekApiKey: string;

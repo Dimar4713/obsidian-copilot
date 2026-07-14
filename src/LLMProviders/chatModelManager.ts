@@ -55,7 +55,7 @@ const GOOGLE_SAFETY_SETTINGS_BLOCK_NONE: SafetySetting[] = [
 // vocabulary from tiktoken.pages.dev, which blocks all LLM calls when the CDN is
 // unreachable. This char/4 estimation is the same fallback LangChain uses internally
 // before tiktoken loads. Actual token usage comes from API response metadata.
- 
+
 (
   BaseLanguageModel.prototype as { getNumTokens: (...args: unknown[]) => Promise<number> }
 ).getNumTokens = async (content: string | Array<{ type: string; text?: string }>) => {
@@ -78,6 +78,7 @@ const CHAT_PROVIDER_CONSTRUCTORS = {
   [ChatModelProviders.GOOGLE]: ChatGoogleGenerativeAI,
   [ChatModelProviders.XAI]: ChatXAI,
   [ChatModelProviders.OPENROUTERAI]: ChatOpenRouter,
+  [ChatModelProviders.ROUTERAI]: ChatOpenAI,
   [ChatModelProviders.OLLAMA]: ChatOllama,
   [ChatModelProviders.LM_STUDIO]: ChatOpenRouter,
   [ChatModelProviders.GROQ]: ChatGroq,
@@ -142,6 +143,7 @@ export default class ChatModelManager {
     [ChatModelProviders.ANTHROPIC]: () => getSettings().anthropicApiKey,
     [ChatModelProviders.COHEREAI]: () => getSettings().cohereApiKey,
     [ChatModelProviders.OPENROUTERAI]: () => getSettings().openRouterAiApiKey,
+    [ChatModelProviders.ROUTERAI]: () => getSettings().routerAiApiKey,
     [ChatModelProviders.GROQ]: () => getSettings().groqApiKey,
     [ChatModelProviders.XAI]: () => getSettings().xaiApiKey,
     [ChatModelProviders.OLLAMA]: () => "default-key",
@@ -331,6 +333,21 @@ export default class ChatModelManager {
             : undefined,
         // Enable prompt caching by default; can be turned off for ZDR endpoints
         enablePromptCaching: customModel.enablePromptCaching ?? true,
+      },
+      [ChatModelProviders.ROUTERAI]: {
+        modelName: modelName,
+        apiKey: await getDecryptedKey(customModel.apiKey || settings.routerAiApiKey),
+        streamUsage: customModel.streamUsage ?? false,
+        configuration: {
+          baseURL: customModel.baseUrl || ProviderInfo[ChatModelProviders.ROUTERAI].host,
+          fetch: customModel.enableCors ? safeFetch : undefined,
+        },
+        ...this.getOpenAISpecialConfig(
+          modelName,
+          customModel.maxTokens ?? settings.maxTokens,
+          customModel.temperature ?? settings.temperature,
+          customModel
+        ),
       },
       [ChatModelProviders.GROQ]: {
         apiKey: await getDecryptedKey(customModel.apiKey || settings.groqApiKey),
@@ -598,6 +615,7 @@ export default class ChatModelManager {
           ChatModelProviders.ANTHROPIC,
           ChatModelProviders.GOOGLE,
           ChatModelProviders.OPENROUTERAI,
+          ChatModelProviders.ROUTERAI,
           ChatModelProviders.OLLAMA,
           ChatModelProviders.LM_STUDIO,
           ChatModelProviders.OPENAI_FORMAT,
@@ -618,6 +636,7 @@ export default class ChatModelManager {
           ChatModelProviders.OPENAI,
           ChatModelProviders.AZURE_OPENAI,
           ChatModelProviders.OPENROUTERAI,
+          ChatModelProviders.ROUTERAI,
           ChatModelProviders.OLLAMA,
           ChatModelProviders.LM_STUDIO,
           ChatModelProviders.OPENAI_FORMAT,

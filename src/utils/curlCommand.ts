@@ -36,6 +36,7 @@ const OPENAI_COMPATIBLE_PROVIDERS = new Set<string>([
   ChatModelProviders.OPENAI,
   EmbeddingModelProviders.OPENAI,
   ChatModelProviders.OPENROUTERAI,
+  ChatModelProviders.ROUTERAI,
   ChatModelProviders.GROQ,
   ChatModelProviders.XAI,
   ChatModelProviders.SILICONFLOW,

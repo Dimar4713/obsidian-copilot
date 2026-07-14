@@ -1,6 +1,6 @@
 # LLM Providers
 
-Copilot includes 16 built-in AI providers, and you can add an unlimited number of additional models as long as they are OpenAI-compatible. You can use cloud-based services that require API keys, or run models locally on your own machine. This guide explains how to set up each provider.
+Copilot includes 17 built-in AI providers, and you can add an unlimited number of additional models as long as they are OpenAI-compatible. You can use cloud-based services that require API keys, or run models locally on your own machine. This guide explains how to set up each provider.
 
 ---
 
@@ -25,6 +25,16 @@ OpenRouter is a gateway that provides access to hundreds of models from many pro
 - **Default model**: OpenRouter Gemini 2.5 Flash
 - **Why use it**: One key, many models. Good starting point.
 - **Setting key**: `openRouterAiApiKey`
+
+### RouterAI
+
+RouterAI is an OpenAI-compatible gateway with billing in rubles and access to models from multiple providers.
+
+- **Get a key**: https://routerai.ru/settings/keys
+- **API base URL**: `https://routerai.ru/api/v1`
+- **Built-in model**: `openai/gpt-4o` (disabled by default; enable it in Model settings)
+- **Other models**: Add them manually in **Settings → Copilot → Model** using the model ID shown by RouterAI
+- **Setting key**: `routerAiApiKey`
 
 ### OpenAI
 
